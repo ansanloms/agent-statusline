@@ -2,6 +2,7 @@
 
 import { cli, define } from "@gunshi/gunshi";
 import { runClaude } from "./lib/claude.ts";
+import { runCodex } from "./lib/codex.ts";
 import pkg from "./package.json" with { type: "json" };
 
 const claudeCommand = define({
@@ -14,9 +15,9 @@ const claudeCommand = define({
 
 const rootCommand = define({
   name: "agent-statusline",
-  description: "Claude Code status line renderer",
+  description: "Status line renderer for Claude Code and Codex CLI",
   run: () => {
-    console.error("Usage: agent-statusline <claude>");
+    console.error("Usage: agent-statusline <claude|codex>");
     process.exit(1);
   },
 });
@@ -24,7 +25,7 @@ const rootCommand = define({
 await cli(process.argv.slice(2), rootCommand, {
   name: "agent-statusline",
   version: pkg.version,
-  description: "Claude Code status line renderer",
+  description: "Status line renderer for Claude Code and Codex CLI",
   // gunshi の global options プラグインはコマンド実行前に必ずヘッダーを
   // stdout へ出力する (--help の有無を問わない)。statusline は生の stdout を
   // そのまま解釈されるため、余計な行を出力フォーマットに混入させないよう
@@ -32,5 +33,10 @@ await cli(process.argv.slice(2), rootCommand, {
   renderHeader: null,
   subCommands: {
     claude: claudeCommand,
+    codex: define({
+      name: "codex",
+      description: "Serve the Codex CLI status line over stdio MCP",
+      run: runCodex,
+    }),
   },
 });

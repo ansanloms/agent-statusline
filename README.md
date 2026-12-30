@@ -1,8 +1,6 @@
 # agent-statusline
 
-[Claude Code](https://code.claude.com/) の `statusLine` 用レンダラです。単一の
-CLI `agent-statusline` にサブコマンド `claude`（メインセッションの
-statusline）を持ちます。
+[Claude Code](https://code.claude.com/) と [Codex CLI](https://developers.openai.com/codex/cli/) のステータスラインを表示します。
 
 ## インストール
 
@@ -34,6 +32,8 @@ asset は単体の実行ファイルで、依存は同梱済みです。runtime
 
 ## 使い方
 
+### Claude Code
+
 `~/.claude/settings.json` に次のように設定します。
 
 ```json
@@ -48,12 +48,24 @@ asset は単体の実行ファイルで、依存は同梱済みです。runtime
 旧コマンド `claude-statusline main` を使っている場合は、上記の設定に変更してください。
 `subagentStatusLine` が残っている場合は削除してください。
 
-## 入力仕様
+#### 入力仕様
 
 stdin に JSON が渡されます。フィールドの詳細は Claude Code
 の公式ドキュメントを参照してください。
 
 - https://code.claude.com/docs/en/statusline
+
+### Codex CLI
+
+Codex CLI 0.180.0 の [カスタムステータスライン](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/skills/src/assets/samples/create-statusline/SKILL.md) に対応しています。
+Codex が動くホストで次のコマンドを実行し、MCP サーバーを登録します。
+
+```sh
+codex mcp add agent-statusline -- agent-statusline codex
+```
+
+新しい会話を開き、`/statusline` の **Choose a status line provider** で **agent-statusline** を選択します。
+ドル表示はスレッドの推定費用です。Codex から取得できない項目は表示しません。
 
 ## 開発
 
