@@ -71,7 +71,7 @@ const getTokens = (input: StatusLineInput) => {
   );
 };
 
-export const runMain = async (): Promise<void> => {
+export const runClaude = async (): Promise<void> => {
   try {
     const input = await getInput<StatusLineInput>();
 

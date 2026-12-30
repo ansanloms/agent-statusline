@@ -1,33 +1,33 @@
-# claude-statusline
+# agent-statusline
 
 [Claude Code](https://code.claude.com/) の `statusLine` 用レンダラです。単一の
-CLI `claude-statusline` にサブコマンド `main`（メインセッションの
+CLI `agent-statusline` にサブコマンド `claude`（メインセッションの
 statusline）を持ちます。
 
 ## インストール
 
-[Releases](https://github.com/ansanloms/claude-statusline/releases) から、自分の
+[Releases](https://github.com/ansanloms/agent-statusline/releases) から、自分の
 OS / arch に合う asset をダウンロードします。
 
-| OS      | arch  | asset                                 |
-| ------- | ----- | ------------------------------------- |
-| macOS   | x64   | `claude-statusline-darwin-x64`        |
-| macOS   | arm64 | `claude-statusline-darwin-arm64`      |
-| Linux   | x64   | `claude-statusline-linux-x64`         |
-| Linux   | arm64 | `claude-statusline-linux-arm64`       |
-| Windows | x64   | `claude-statusline-windows-x64.exe`   |
-| Windows | arm64 | `claude-statusline-windows-arm64.exe` |
+| OS      | arch  | asset                                |
+| ------- | ----- | ------------------------------------ |
+| macOS   | x64   | `agent-statusline-darwin-x64`        |
+| macOS   | arm64 | `agent-statusline-darwin-arm64`      |
+| Linux   | x64   | `agent-statusline-linux-x64`         |
+| Linux   | arm64 | `agent-statusline-linux-arm64`       |
+| Windows | x64   | `agent-statusline-windows-x64.exe`   |
+| Windows | arm64 | `agent-statusline-windows-arm64.exe` |
 
-ダウンロードしたファイルを `claude-statusline`（Windows は
-`claude-statusline.exe`）という名前で PATH 上に置きます。macOS / Linux では実行
+ダウンロードしたファイルを `agent-statusline`（Windows は
+`agent-statusline.exe`）という名前で PATH 上に置きます。macOS / Linux では実行
 権限も付けます。
 
 ```sh
-chmod +x claude-statusline
+chmod +x agent-statusline
 ```
 
 macOS でブラウザからダウンロードした場合は quarantine 属性が付くため、
-`xattr -d com.apple.quarantine claude-statusline` で外します。
+`xattr -d com.apple.quarantine agent-statusline` で外します。
 
 asset は単体の実行ファイルで、依存は同梱済みです。runtime
 のインストールは不要です。
@@ -40,13 +40,13 @@ asset は単体の実行ファイルで、依存は同梱済みです。runtime
 {
   "statusLine": {
     "type": "command",
-    "command": "claude-statusline main"
+    "command": "agent-statusline claude"
   }
 }
 ```
 
-`subagentStatusLine`（`claude-statusline sub`）は削除済みです。設定に残っている
-場合は外してください。
+旧コマンド `claude-statusline main` を使っている場合は、上記の設定に変更してください。
+`subagentStatusLine` が残っている場合は削除してください。
 
 ## 入力仕様
 
@@ -62,8 +62,8 @@ bun install --frozen-lockfile  # 依存のインストール
 bun run test                   # テスト実行
 bun run lint                   # lint / フォーマットチェック
 bun run check                  # 型チェック
-bun run build                  # ホスト向けの単体実行ファイルを dist/claude-statusline へ出力
-bun run build:release          # 6 target 分を dist/claude-statusline-<os>-<arch> へ出力
+bun run build                  # ホスト向けの単体実行ファイルを dist/agent-statusline へ出力
+bun run build:release          # 6 target 分を dist/agent-statusline-<os>-<arch> へ出力
 bun run preview                # 全 fixture を一括描画して見た目を確認する
 ```
 
@@ -80,7 +80,7 @@ version は解決しません（lifecycle script も実行しません）。CI �
 
 ### fixture とプレビュー
 
-`fixtures/main/*.json` に、`statusline main`
+`fixtures/claude/*.json` に、`agent-statusline claude`
 への入力サンプルを置いています。JSON 内の `{{PROJECT_DIR}}` はリポジトリルート
 の絶対パスに置き換わるプレースホルダです（`lib/fixtures.ts` が読み込み時に置換
 します）。`bun run preview` はこれらの fixture すべてを
@@ -89,7 +89,7 @@ version は解決しません（lifecycle script も実行しません）。CI �
 
 ### スナップショットテスト
 
-`lib/snapshot.test.ts` は上記 fixture を使い、`main` の stdout（ANSI
+`lib/snapshot.test.ts` は上記 fixture を使い、`claude` の stdout（ANSI
 エスケープ込み）を `lib/__snapshots__/snapshot.test.ts.snap` と突き合わせます。
 ローカルの `bun run test` は欠落しているスナップショットを自動生成します（CI
 では失敗します）。新しい fixture を足したときは、生成されたスナップショットの
@@ -105,7 +105,7 @@ bun test --update-snapshots lib/snapshot.test.ts
 `package.json` の `version` を上げて main へマージしておきます。GitHub 上で release
 を手動作成してください（タグ `<version>` を main の HEAD で新規作成
 します）。release の published をトリガに GitHub Actions がテスト・ビルドを
-実行し、ビルドした 6 ファイル（`dist/claude-statusline-<os>-<arch>`、Windows は
+実行し、ビルドした 6 ファイル（`dist/agent-statusline-<os>-<arch>`、Windows は
 `.exe` 付き）をその release に添付します。タグと
 `package.json` の `version` が一致しない場合は workflow が失敗し、asset は
 添付されません。smoke test は darwin-x64 / darwin-arm64 / linux-arm64 /

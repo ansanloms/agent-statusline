@@ -19,11 +19,11 @@ export interface Fixture {
 const projectDir = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 /**
- * fixtures/main/ 配下の *.json をファイル名昇順で読み込み、
+ * fixtures/claude/ 配下の *.json をファイル名昇順で読み込み、
  * "{{PROJECT_DIR}}" プレースホルダをリポジトリルート絶対パスへ置換して返す。
  */
 export const loadFixtures = async (): Promise<Fixture[]> => {
-  const dir = path.join(projectDir, "fixtures", "main");
+  const dir = path.join(projectDir, "fixtures", "claude");
 
   const names = (await readdir(dir, { withFileTypes: true }))
     .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))

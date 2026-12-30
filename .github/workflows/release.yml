@@ -43,11 +43,11 @@ jobs:
 
       - name: Smoke test linux-x64 asset
         run: |
-          sed "s|{{PROJECT_DIR}}|$PWD|g" fixtures/main/basic.json > /tmp/basic.json
-          COLUMNS=100 bun run statusline.ts main < /tmp/basic.json > /tmp/expected.txt
-          COLUMNS=100 ./dist/claude-statusline-linux-x64 main < /tmp/basic.json > /tmp/actual.txt
+          sed "s|{{PROJECT_DIR}}|$PWD|g" fixtures/claude/basic.json > /tmp/basic.json
+          COLUMNS=100 bun run statusline.ts claude < /tmp/basic.json > /tmp/expected.txt
+          COLUMNS=100 ./dist/agent-statusline-linux-x64 claude < /tmp/basic.json > /tmp/actual.txt
           cmp /tmp/expected.txt /tmp/actual.txt
-          actual="$(./dist/claude-statusline-linux-x64 --version | tr -d '\r')"
+          actual="$(./dist/agent-statusline-linux-x64 --version | tr -d '\r')"
           test "${actual}" = "$(jq -er .version package.json)"
 
       - name: Archive dist
@@ -98,23 +98,23 @@ jobs:
 
       - name: Check --version
         env:
-          BIN: ./dist/claude-statusline-${{ matrix.target }}${{ matrix.ext }}
+          BIN: ./dist/agent-statusline-${{ matrix.target }}${{ matrix.ext }}
           EXPECTED: ${{ needs.build.outputs.version }}
         run: |
           actual="$("${BIN}" --version | tr -d '\r')"
           test "${actual}" = "${EXPECTED}"
 
-      - name: Run main with fixture
+      - name: Run claude with fixture
         env:
-          BIN: ./dist/claude-statusline-${{ matrix.target }}${{ matrix.ext }}
+          BIN: ./dist/agent-statusline-${{ matrix.target }}${{ matrix.ext }}
         run: |
           if [ "${RUNNER_OS}" = "Windows" ]; then
             project_dir="$(cygpath -m "$PWD")"
           else
             project_dir="$PWD"
           fi
-          sed "s|{{PROJECT_DIR}}|${project_dir}|g" fixtures/main/basic.json > "${RUNNER_TEMP}/basic.json"
-          COLUMNS=100 "${BIN}" main < "${RUNNER_TEMP}/basic.json" > "${RUNNER_TEMP}/stdout.txt" 2> "${RUNNER_TEMP}/stderr.txt"
+          sed "s|{{PROJECT_DIR}}|${project_dir}|g" fixtures/claude/basic.json > "${RUNNER_TEMP}/basic.json"
+          COLUMNS=100 "${BIN}" claude < "${RUNNER_TEMP}/basic.json" > "${RUNNER_TEMP}/stdout.txt" 2> "${RUNNER_TEMP}/stderr.txt"
           cat "${RUNNER_TEMP}/stdout.txt"
           grep -q Sonnet "${RUNNER_TEMP}/stdout.txt"
           test ! -s "${RUNNER_TEMP}/stderr.txt"
@@ -140,4 +140,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          gh release upload "${TAG}" dist/claude-statusline-* --clobber --repo ${{ github.repository }}
+          gh release upload "${TAG}" dist/agent-statusline-* --clobber --repo ${{ github.repository }}
