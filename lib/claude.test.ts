@@ -10,8 +10,8 @@ import { stripAnsiCode } from "@std/fmt/colors";
 
 const entryPath = fileURLToPath(new URL("../statusline.ts", import.meta.url));
 
-test("main: statusline を stdout に出力する", async () => {
-  const tmpDir = await mkdtemp(path.join(tmpdir(), "claude-statusline-"));
+test("claude: statusline を stdout に出力する", async () => {
+  const tmpDir = await mkdtemp(path.join(tmpdir(), "agent-statusline-"));
   try {
     const mockInput = {
       hook_event_name: "Status",
@@ -62,7 +62,7 @@ test("main: statusline を stdout に出力する", async () => {
       },
     };
 
-    const child = Bun.spawn([process.execPath, entryPath, "main"], {
+    const child = Bun.spawn([process.execPath, entryPath, "claude"], {
       stdin: "pipe",
       stdout: "pipe",
       stderr: "pipe",
@@ -94,8 +94,8 @@ test("main: statusline を stdout に出力する", async () => {
   }
 });
 
-test("main: five_hour が無い rate_limits では Limit 5h を出さず Limit 7d を出す", async () => {
-  const tmpDir = await mkdtemp(path.join(tmpdir(), "claude-statusline-"));
+test("claude: five_hour が無い rate_limits では Limit 5h を出さず Limit 7d を出す", async () => {
+  const tmpDir = await mkdtemp(path.join(tmpdir(), "agent-statusline-"));
   try {
     const mockInput = {
       hook_event_name: "Status",
@@ -142,7 +142,7 @@ test("main: five_hour が無い rate_limits では Limit 5h を出さず Limit 7
       },
     };
 
-    const child = Bun.spawn([process.execPath, entryPath, "main"], {
+    const child = Bun.spawn([process.execPath, entryPath, "claude"], {
       stdin: "pipe",
       stdout: "pipe",
       stderr: "pipe",

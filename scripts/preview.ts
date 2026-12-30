@@ -1,6 +1,6 @@
 /**
  * Storybook 相当のプレビュースクリプト。
- * fixtures/main/*.json をすべてエントリポイント (statusline.ts) 経由で
+ * fixtures/claude/*.json をすべてエントリポイント (statusline.ts) 経由で
  * 実際に描画し、並べて表示する。目視での見た目確認用。
  */
 import { fileURLToPath } from "node:url";
@@ -28,7 +28,7 @@ const columns = getColumns();
 const render = async (
   input: string,
 ): Promise<{ code: number; stdout: string; stderr: string }> => {
-  const child = Bun.spawn([process.execPath, entryPath, "main"], {
+  const child = Bun.spawn([process.execPath, entryPath, "claude"], {
     env: { ...process.env, COLUMNS: String(columns) },
     stdin: "pipe",
     stdout: "pipe",
@@ -51,7 +51,7 @@ let hasError = false;
 const fixtures = await loadFixtures();
 
 for (const fixture of fixtures) {
-  console.log(`── main/${fixture.name} ` + "─".repeat(40));
+  console.log(`── claude/${fixture.name} ` + "─".repeat(40));
 
   const { code, stdout, stderr } = await render(fixture.input);
 

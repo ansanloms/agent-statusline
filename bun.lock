@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "claude-statusline",
+      "name": "agent-statusline",
       "dependencies": {
         "@gunshi/gunshi": "npm:@jsr/gunshi__gunshi@0.37.1",
         "@std/fmt": "npm:@jsr/std__fmt@1.0.10",

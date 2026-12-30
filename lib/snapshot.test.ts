@@ -10,11 +10,11 @@ const entryPath = fileURLToPath(new URL("../statusline.ts", import.meta.url));
  *
  * env は親から引き継がず、必要なものだけを明示的に渡す。NO_COLOR 等の
  * 実行環境依存の値がスナップショットへ混入しないようにするため。
- * TZ を固定するのは main の rate limit 表示が toLocaleString でローカル
+ * TZ を固定するのは claude の rate limit 表示が toLocaleString でローカル
  * タイムゾーン依存になるため。
  */
 const render = async (input: string): Promise<string> => {
-  const child = Bun.spawn([process.execPath, entryPath, "main"], {
+  const child = Bun.spawn([process.execPath, entryPath, "claude"], {
     env: {
       PATH: process.env.PATH ?? "",
       HOME: process.env.HOME ?? "",
@@ -44,7 +44,7 @@ const render = async (input: string): Promise<string> => {
 
 const fixtures = await loadFixtures();
 
-describe("main", () => {
+describe("claude", () => {
   for (const fixture of fixtures) {
     test(fixture.name, async () => {
       const stdout = await render(fixture.input);

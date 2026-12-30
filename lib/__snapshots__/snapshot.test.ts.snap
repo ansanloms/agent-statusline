@@ -1,6 +1,6 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
-exports[`main basic 1`] = `
+exports[`claude basic 1`] = `
 "󰚩  Sonnet |   lib |   $0.012
 \x1B[42m\x1B[30m Token \x1B[39m\x1B[49m\x1B[100m\x1B[37m   :   8% (16K tokens)                                                                   \x1B[39m\x1B[49m
 \x1B[44m\x1B[37m Limit 5h :  23% (~02/\x1B[39m\x1B[49m\x1B[100m\x1B[37m02 01:00)                                                                 \x1B[39m\x1B[49m
@@ -9,14 +9,14 @@ session-basic
 "
 `;
 
-exports[`main fresh-session 1`] = `
+exports[`claude fresh-session 1`] = `
 "󰚩  Sonnet |   ./ |   $0
 \x1B[42m\x1B[30m\x1B[39m\x1B[49m\x1B[100m\x1B[37m Token    :   0% (0 tokens)                                                                     \x1B[39m\x1B[49m
 session-fresh
 "
 `;
 
-exports[`main high-usage 1`] = `
+exports[`claude high-usage 1`] = `
 "󰚩  Sonnet |   lib |   $4.32
 \x1B[41m\x1B[37m Token    :  93% (186K tokens)                                                           \x1B[39m\x1B[49m\x1B[100m\x1B[37m       \x1B[39m\x1B[49m
 \x1B[41m\x1B[37m Limit 5h :  96% (~02/02 01:00)                                                             \x1B[39m\x1B[49m\x1B[100m\x1B[37m    \x1B[39m\x1B[49m
@@ -25,7 +25,7 @@ session-high-usage
 "
 `;
 
-exports[`main mid-usage 1`] = `
+exports[`claude mid-usage 1`] = `
 "󰚩  Sonnet |   lib |   $1.85
 \x1B[43m\x1B[30m Token    :  75% (150K tokens)                                          \x1B[39m\x1B[49m\x1B[100m\x1B[37m                        \x1B[39m\x1B[49m
 \x1B[43m\x1B[30m Limit 5h :  72% (~02/02 01:00)                                      \x1B[39m\x1B[49m\x1B[100m\x1B[37m                           \x1B[39m\x1B[49m
@@ -34,8 +34,8 @@ session-mid-usage
 "
 `;
 
-exports[`main missing-dir 1`] = `
-"󰚩  Sonnet |   /nonexistent/claude-statusline-missing-dir |   $0.012
+exports[`claude missing-dir 1`] = `
+"󰚩  Sonnet |   /nonexistent/agent-statusline-missing-dir |   $0.012
 \x1B[42m\x1B[30m Token \x1B[39m\x1B[49m\x1B[100m\x1B[37m   :   8% (16K tokens)                                                                   \x1B[39m\x1B[49m
 \x1B[44m\x1B[37m Limit 5h :  23% (~02/\x1B[39m\x1B[49m\x1B[100m\x1B[37m02 01:00)                                                                 \x1B[39m\x1B[49m
 \x1B[45m\x1B[37m Limit 7d :  41% (~02/07 01:00)        \x1B[39m\x1B[49m\x1B[100m\x1B[37m                                                         \x1B[39m\x1B[49m
@@ -43,7 +43,7 @@ session-missing-dir
 "
 `;
 
-exports[`main non-git-dir 1`] = `
+exports[`claude non-git-dir 1`] = `
 "󰚩  Sonnet |   / |   $0.012
 \x1B[42m\x1B[30m Token \x1B[39m\x1B[49m\x1B[100m\x1B[37m   :   8% (16K tokens)                                                                   \x1B[39m\x1B[49m
 \x1B[44m\x1B[37m Limit 5h :  23% (~02/\x1B[39m\x1B[49m\x1B[100m\x1B[37m02 01:00)                                                                 \x1B[39m\x1B[49m
@@ -52,7 +52,7 @@ session-non-git
 "
 `;
 
-exports[`main seven-day-only 1`] = `
+exports[`claude seven-day-only 1`] = `
 "󰚩  Sonnet |   lib |   $0.012
 \x1B[42m\x1B[30m Token \x1B[39m\x1B[49m\x1B[100m\x1B[37m   :   8% (16K tokens)                                                                   \x1B[39m\x1B[49m
 \x1B[45m\x1B[37m Limit 7d :  41% (~02/07 01:00)        \x1B[39m\x1B[49m\x1B[100m\x1B[37m                                                         \x1B[39m\x1B[49m

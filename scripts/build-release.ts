@@ -13,17 +13,17 @@ const flags = [
   "--no-compile-autoload-dotenv",
 ];
 
-// 引数 host: 実行環境向けに dist/claude-statusline を 1 本だけ作る。
+// 引数 host: 実行環境向けに dist/agent-statusline を 1 本だけ作る。
 // 引数無し: 全 target の asset を作る。
 const jobs =
   process.argv[2] === "host"
-    ? [{ label: "host", args: [], outfile: "dist/claude-statusline" }]
+    ? [{ label: "host", args: [], outfile: "dist/agent-statusline" }]
     : targets.map((target) => {
         const ext = target.startsWith("windows-") ? ".exe" : "";
         return {
           label: target,
           args: [`--target=bun-${target}`],
-          outfile: `dist/claude-statusline-${target}${ext}`,
+          outfile: `dist/agent-statusline-${target}${ext}`,
         };
       });
 

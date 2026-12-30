@@ -31,14 +31,14 @@ jobs:
 
       - name: Smoke test compiled binary
         run: |
-          sed "s|{{PROJECT_DIR}}|$PWD|g" fixtures/main/basic.json > /tmp/basic.json
-          COLUMNS=100 bun run statusline.ts main < /tmp/basic.json > /tmp/expected.txt
-          COLUMNS=100 ./dist/claude-statusline main < /tmp/basic.json > /tmp/actual.txt
+          sed "s|{{PROJECT_DIR}}|$PWD|g" fixtures/claude/basic.json > /tmp/basic.json
+          COLUMNS=100 bun run statusline.ts claude < /tmp/basic.json > /tmp/expected.txt
+          COLUMNS=100 ./dist/agent-statusline claude < /tmp/basic.json > /tmp/actual.txt
           cmp /tmp/expected.txt /tmp/actual.txt
-          env -u COLUMNS bun run statusline.ts main < /tmp/basic.json > /tmp/expected-nocols.txt
+          env -u COLUMNS bun run statusline.ts claude < /tmp/basic.json > /tmp/expected-nocols.txt
           mkdir -p /tmp/hostile
           printf 'preload = ["./p.ts"]\n' > /tmp/hostile/bunfig.toml
           printf 'console.error("PRELOADED"); process.exit(99);\n' > /tmp/hostile/p.ts
           printf 'COLUMNS=30\n' > /tmp/hostile/.env
-          (cd /tmp/hostile && env -u COLUMNS "$GITHUB_WORKSPACE/dist/claude-statusline" main < /tmp/basic.json > /tmp/hostile.txt)
+          (cd /tmp/hostile && env -u COLUMNS "$GITHUB_WORKSPACE/dist/agent-statusline" claude < /tmp/basic.json > /tmp/hostile.txt)
           cmp /tmp/expected-nocols.txt /tmp/hostile.txt
