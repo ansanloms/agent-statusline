@@ -5,3 +5,12 @@ minimumReleaseAge = 604800
 ignoreScripts = true
 # bun add は exact version で書く
 exact = true
+
+[lint]
+ignorePatterns = ["fixtures"]
+
+[lint.rules]
+curly = "error"
+
+[fmt]
+ignorePatterns = ["fixtures", "lib/__snapshots__"]

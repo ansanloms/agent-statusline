@@ -6,8 +6,8 @@
   "scripts": {
     "test": "bun test --parallel --coverage",
     "check": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings && oxfmt --check",
-    "fix": "oxlint --fix && oxfmt",
+    "lint": "bun lint --no-script --max-warnings 0 && bun fmt --check",
+    "fix": "bun lint --no-script --fix && bun fmt",
     "build": "bun run scripts/build-release.ts host",
     "build:release": "bun run scripts/build-release.ts",
     "preview": "bun run scripts/preview.ts"
@@ -18,8 +18,6 @@
   },
   "devDependencies": {
     "@types/bun": "1.5.0",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.95.0",
     "typescript": "7.1.2"
   }
 }

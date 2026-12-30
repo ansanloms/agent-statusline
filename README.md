@@ -79,7 +79,7 @@ bun run build:release          # 6 target 分を dist/agent-statusline-<os>-<arc
 bun run preview                # 全 fixture を一括描画して見た目を確認する
 ```
 
-開発に使う [Bun](https://bun.sh/) のバージョンは `.bun-version`（1.4.2）で固定
+開発に使う [Bun](https://bun.sh/) のバージョンは `.bun-version`（1.5.0）で固定
 しています。`bun.lock` はコミット対象で、`--frozen-lockfile` で同じ依存を再現
 できます。Bun の version を上げるときは `.bun-version` と `@types/bun` を揃えて
 ください。`dist/` は `.gitignore` 済みでコミットしません。
