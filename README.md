@@ -72,7 +72,8 @@ codex mcp add agent-statusline -- agent-statusline codex
 ```sh
 bun install --frozen-lockfile  # 依存のインストール
 bun run test                   # テスト実行
-bun run lint                   # lint / フォーマットチェック
+bun lint --max-warnings 0      # lint
+bun fmt --check                # フォーマットチェック
 bun run check                  # 型チェック
 bun run build                  # ホスト向けの単体実行ファイルを dist/agent-statusline へ出力
 bun run build:release          # 6 target 分を dist/agent-statusline-<os>-<arch> へ出力
