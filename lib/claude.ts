@@ -1,12 +1,13 @@
-import * as path from "node:path";
 import { bgBlue, bgMagenta, white } from "@std/fmt/colors";
 import {
   buildInlineProgressBar,
+  formatBarLabel,
   formatCompact,
+  formatDirectory,
+  formatReset,
   getInput,
   type ProgressBarColorScheme,
 } from "./common.ts";
-import * as git from "./git.ts";
 import type { StatusLineInput, StatusLineRateLimitWindow } from "./types.ts";
 
 /**
@@ -23,21 +24,6 @@ const getBarWidth = (): number => {
   return Number.isFinite(cols) && cols > 0 ? cols - 4 : 60;
 };
 
-const getDir = async (input: StatusLineInput) => {
-  return (await git.managed(input.workspace.current_dir))
-    ? path
-        .relative(
-          await git.root(input.workspace.current_dir),
-          input.workspace.current_dir,
-        )
-        .trim() || `.${path.sep}`
-    : path.resolve(input.workspace.current_dir);
-};
-
-const formatBarLabel = (name: string, pct: number, detail: string) => {
-  return ` ${name.padEnd(8)} : ${String(pct).padStart(3)}% (${detail}) `;
-};
-
 const buildRateLimitBar = (
   window: StatusLineRateLimitWindow | undefined,
   label: string,
@@ -48,12 +34,7 @@ const buildRateLimitBar = (
   }
 
   const pct = Math.floor(window.used_percentage);
-  const resetsAt = new Date(window.resets_at * 1000).toLocaleString("ja-JP", {
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const resetsAt = formatReset(window.resets_at);
 
   return buildInlineProgressBar(
     pct,
@@ -76,7 +57,7 @@ export const runClaude = async (): Promise<void> => {
     const input = await getInput<StatusLineInput>();
 
     const model = input.model.display_name;
-    const dir = await getDir(input);
+    const dir = await formatDirectory(input.workspace.current_dir);
     const cost = input.cost.total_cost_usd;
     const tokens = getTokens(input);
     const pct = Math.floor(input.context_window.used_percentage ?? 0);

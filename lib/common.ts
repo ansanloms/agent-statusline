@@ -1,3 +1,5 @@
+import * as path from "node:path";
+import * as git from "./git.ts";
 import {
   bgBrightBlack,
   bgGreen,
@@ -22,6 +24,26 @@ export const formatCompact = (num: number): string =>
     notation: "compact",
     compactDisplay: "short",
   }).format(num);
+
+export const usageLevel = (pct: number): keyof ProgressBarColorScheme =>
+  pct >= 90 ? "high" : pct >= 70 ? "mid" : "low";
+
+export const formatDirectory = async (cwd: string) => {
+  return (await git.managed(cwd))
+    ? path.relative(await git.root(cwd), cwd).trim() || `.${path.sep}`
+    : path.resolve(cwd);
+};
+
+export const formatReset = (seconds: number) =>
+  new Date(seconds * 1000).toLocaleString("ja-JP", {
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+export const formatBarLabel = (name: string, pct: number, detail?: string) =>
+  ` ${name.padEnd(8)} : ${String(pct).padStart(3)}%${detail ? ` (${detail})` : ""} `;
 
 /**
  * インラインプログレスバーの色スキーム。
@@ -80,12 +102,8 @@ export const buildInlineProgressBar = (
   const filledStr = labelFilled + filledRemainder;
   const unfilledStr = labelUnfilled + unfilledRemainder;
 
-  const paint =
-    pct >= 90
-      ? (scheme.high ?? defaultProgressBarColorScheme.high)
-      : pct >= 70
-        ? (scheme.mid ?? defaultProgressBarColorScheme.mid)
-        : (scheme.low ?? defaultProgressBarColorScheme.low);
+  const level = usageLevel(pct);
+  const paint = scheme[level] ?? defaultProgressBarColorScheme[level];
 
   return paint(filledStr) + bgBrightBlack(white(unfilledStr));
 };
