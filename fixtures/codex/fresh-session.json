@@ -1,0 +1,11 @@
+{
+  "thread": {
+    "id": "thread-fresh",
+    "model": {
+      "display_name": "GPT"
+    },
+    "workspace": {
+      "cwd": "{{PROJECT_DIR}}"
+    }
+  }
+}

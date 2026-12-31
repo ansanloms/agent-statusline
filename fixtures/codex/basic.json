@@ -1,0 +1,37 @@
+{
+  "thread": {
+    "id": "thread-basic",
+    "model": {
+      "display_name": "GPT"
+    },
+    "workspace": {
+      "cwd": "{{PROJECT_DIR}}"
+    },
+    "usage": {
+      "context": {
+        "used_tokens": 15000,
+        "used_percentage": 8
+      },
+      "cost": {
+        "total_cost_usd": 0.0123
+      }
+    }
+  },
+  "account": {
+    "rate_limits": [
+      {
+        "limit_id": "codex",
+        "primary_limit": {
+          "window_minutes": 300,
+          "used_percent": 23.5,
+          "resets_at": 1738425600
+        },
+        "secondary_limit": {
+          "window_minutes": 10080,
+          "used_percent": 41.2,
+          "resets_at": 1738857600
+        }
+      }
+    ]
+  }
+}

@@ -42,7 +42,7 @@ const render = async (input: string): Promise<string> => {
   return stdout;
 };
 
-const fixtures = await loadFixtures();
+const fixtures = await loadFixtures("claude");
 
 describe("claude", () => {
   for (const fixture of fixtures) {

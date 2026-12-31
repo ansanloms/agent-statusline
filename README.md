@@ -85,11 +85,13 @@ version は解決しません（lifecycle script も実行しません）。CI �
 
 ### fixture とプレビュー
 
-`fixtures/claude/*.json` に、`agent-statusline claude`
-への入力サンプルを置いています。JSON 内の `{{PROJECT_DIR}}` はリポジトリルート
+`fixtures/claude/*.json` に `agent-statusline claude` への入力サンプルを、
+`fixtures/codex/*.json` に `agent-statusline codex` へ渡すステータスの
+サンプルを置いています。JSON 内の `{{PROJECT_DIR}}` はリポジトリルート
 の絶対パスに置き換わるプレースホルダです（`lib/fixtures.ts` が読み込み時に置換
 します）。`bun run preview` はこれらの fixture すべてを
-エントリポイント (`statusline.ts`) 経由で実際に描画し、順番に表示します。表示
+エントリポイント (`statusline.ts`) 経由で実際に描画し、順番に表示します。codex
+は返ってくる UI ツリーを ANSI カラーに置き換えた近似表示です。表示
 崩れの確認や新しい表示パターンの追加時に使ってください。
 
 ### スナップショットテスト
