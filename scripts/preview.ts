@@ -5,6 +5,9 @@
  * codex は UI ツリーをこのスクリプトで ANSI に置き換えた近似表示であり、
  * Codex CLI 上の実際の見た目とは一致しない。
  */
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadFixtures } from "../lib/fixtures.ts";
 
@@ -24,6 +27,16 @@ const getColumns = (): number => {
 
 const columns = getColumns();
 
+// 実環境のキャッシュを読まず、実物の claude も起動しないようにする。
+const cacheHome = await mkdtemp(path.join(tmpdir(), "agent-statusline-"));
+// 更新の試行済みにして子プロセスを起動させない。起動すると、末尾の削除より後に
+// ディレクトリを作り直すことがある。
+await mkdir(path.join(cacheHome, "agent-statusline"));
+await writeFile(
+  path.join(cacheHome, "agent-statusline", "claude-usage.attempt"),
+  "",
+);
+
 /**
  * fixture 1 件を実際にエントリポイント経由で描画し、stdout をそのまま返す。
  */
@@ -31,7 +44,12 @@ const render = async (
   input: string,
 ): Promise<{ code: number; stdout: string; stderr: string }> => {
   const child = Bun.spawn([process.execPath, entryPath, "claude"], {
-    env: { ...process.env, COLUMNS: String(columns) },
+    env: {
+      ...process.env,
+      COLUMNS: String(columns),
+      XDG_CACHE_HOME: cacheHome,
+      AGENT_STATUSLINE_CLAUDE: path.join(cacheHome, "no-claude"),
+    },
     stdin: "pipe",
     stdout: "pipe",
     stderr: "pipe",
@@ -176,6 +194,8 @@ for (const target of targets) {
   console.log(stdout);
   console.log();
 }
+
+await rm(cacheHome, { recursive: true, force: true });
 
 if (hasError) {
   process.exit(1);
