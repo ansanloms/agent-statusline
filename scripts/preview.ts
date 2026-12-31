@@ -36,6 +36,21 @@ await writeFile(
   path.join(cacheHome, "agent-statusline", "claude-usage.attempt"),
   "",
 );
+// モデル別の週次 limit の行は stdin ではなくキャッシュから出るため、見本を置く。
+await writeFile(
+  path.join(cacheHome, "agent-statusline", "claude-usage.json"),
+  JSON.stringify({
+    fetched_at: Date.now(),
+    limits: [
+      {
+        kind: "weekly_scoped",
+        percent: 12,
+        resets_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+        scope: { model: { display_name: "Fable" } },
+      },
+    ],
+  }),
+);
 
 /**
  * fixture 1 件を実際にエントリポイント経由で描画し、stdout をそのまま返す。
