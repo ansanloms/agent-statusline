@@ -1,8 +1,27 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadFixtures } from "./fixtures.ts";
 
 const entryPath = fileURLToPath(new URL("../statusline.ts", import.meta.url));
+
+let cacheHome: string;
+
+beforeAll(async () => {
+  cacheHome = await mkdtemp(path.join(tmpdir(), "agent-statusline-"));
+  // 更新の試行済みにして、テストの後に残る子プロセスを起動させない。
+  await mkdir(path.join(cacheHome, "agent-statusline"));
+  await writeFile(
+    path.join(cacheHome, "agent-statusline", "claude-usage.attempt"),
+    "",
+  );
+});
+
+afterAll(async () => {
+  await rm(cacheHome, { recursive: true, force: true });
+});
 
 /**
  * fixture の入力を実際にエントリポイント経由で描画し、stdout の生文字列
@@ -20,6 +39,9 @@ const render = async (input: string): Promise<string> => {
       HOME: process.env.HOME ?? "",
       TZ: "Asia/Tokyo",
       COLUMNS: "100",
+      // 実環境のキャッシュを読まず、実物の claude も起動しないようにする。
+      XDG_CACHE_HOME: cacheHome,
+      AGENT_STATUSLINE_CLAUDE: path.join(cacheHome, "no-claude"),
     },
     stdin: "pipe",
     stdout: "pipe",

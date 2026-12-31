@@ -41,6 +41,13 @@ asset は単体の実行ファイルで、依存は同梱済みです。runtime
 旧コマンド `claude-statusline main` を使っている場合は、上記の設定に変更してください。
 `subagentStatusLine` が残っている場合は削除してください。
 
+モデル別の週次 limit の行は、stdin の JSON に含まれないため `claude` コマンドを
+実行して取得します。PATH 上の `claude` か、環境変数 `AGENT_STATUSLINE_CLAUDE`
+に指定した実行ファイルを使います。取得はバックグラウンドで行い、5 分おきに更新を
+試みます。表示する値は最大 15 分前のもので、15 分以内に取得できた値が無い場合
+(初めて使うときや、取得に失敗し続けているとき) は行が出ません。取得結果は
+`${XDG_CACHE_HOME:-~/.cache}/agent-statusline/` にキャッシュします。
+
 #### 入力仕様
 
 stdin に JSON が渡されます。フィールドの詳細は Claude Code
