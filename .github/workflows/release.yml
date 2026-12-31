@@ -9,11 +9,17 @@ permissions: {}
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            runner: ubuntu-latest
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
-    outputs:
-      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -31,97 +37,74 @@ jobs:
         run: |
           test "$(jq -er '.version' package.json)" = "${TAG}"
 
-      - id: version
-        run: |
-          echo "version=$(jq -er '.version' package.json)" >> "$GITHUB_OUTPUT"
-
       - run: bun install --frozen-lockfile
       - run: bun check
       - run: bun lint --max-warnings 0
       - run: bun fmt --check
       - run: bun run test
-      - run: bun run build:release
+      - run: bun run build
 
-      - name: Smoke test linux-x64 asset
+      - name: Smoke test
         run: |
-          sed "s|{{PROJECT_DIR}}|$PWD|g" fixtures/claude/basic.json > /tmp/basic.json
-          COLUMNS=100 bun run statusline.ts claude < /tmp/basic.json > /tmp/expected.txt
-          COLUMNS=100 ./dist/agent-statusline-linux-x64 claude < /tmp/basic.json > /tmp/actual.txt
-          cmp /tmp/expected.txt /tmp/actual.txt
-          actual="$(./dist/agent-statusline-linux-x64 --version | tr -d '\r')"
-          test "${actual}" = "$(jq -er .version package.json)"
+          # バイナリを実行する。非 0 で終わるか stderr に出力したら、stderr を表示して落とす。
+          run_binary() {
+            local status=0
+            ./dist/agent-statusline "$@" > "${RUNNER_TEMP}/actual.txt" 2> "${RUNNER_TEMP}/stderr.txt" || status=$?
+            if [ "${status}" -ne 0 ] || [ -s "${RUNNER_TEMP}/stderr.txt" ]; then
+              cat "${RUNNER_TEMP}/stderr.txt"
+              echo "agent-statusline $* failed (exit ${status})"
+              return 1
+            fi
+          }
+          for fixture in fixtures/claude/*.json; do
+            sed "s|{{PROJECT_DIR}}|$PWD|g" "${fixture}" > "${RUNNER_TEMP}/input.json"
+            COLUMNS=100 bun run statusline.ts claude < "${RUNNER_TEMP}/input.json" > "${RUNNER_TEMP}/expected.txt"
+            COLUMNS=100 run_binary claude < "${RUNNER_TEMP}/input.json"
+            cmp "${RUNNER_TEMP}/expected.txt" "${RUNNER_TEMP}/actual.txt"
+          done
+          jq -cn --arg cwd "$PWD" '
+            {jsonrpc: "2.0", id: 1, method: "initialize"},
+            {jsonrpc: "2.0", method: "notifications/initialized"},
+            {jsonrpc: "2.0", id: 2, method: "tools/list"},
+            {jsonrpc: "2.0", id: 3, method: "resources/read", params: {
+              uri: "ui://agent-statusline/footer",
+              _meta: {"com.openai/codex-statusline-state": {
+                thread: {
+                  id: "smoke",
+                  model: {display_name: "GPT"},
+                  workspace: {cwd: $cwd},
+                  usage: {
+                    cost: {total_cost_usd: 1234.5},
+                    context: {used_percentage: 70, used_tokens: 1500}
+                  }
+                },
+                account: {rate_limits: [{
+                  limit_id: "codex",
+                  primary_limit: {window_minutes: 10080, used_percent: 105, resets_at: null},
+                  secondary_limit: {window_minutes: 300, used_percent: 25, resets_at: 3600}
+                }]}
+              }}
+            }}
+          ' > "${RUNNER_TEMP}/codex.jsonl"
+          bun run statusline.ts codex < "${RUNNER_TEMP}/codex.jsonl" > "${RUNNER_TEMP}/expected.txt"
+          jq -es 'length == 3 and all(has("result"))' "${RUNNER_TEMP}/expected.txt" > /dev/null
+          run_binary codex < "${RUNNER_TEMP}/codex.jsonl"
+          cmp "${RUNNER_TEMP}/expected.txt" "${RUNNER_TEMP}/actual.txt"
+          run_binary --version
+          test "$(cat "${RUNNER_TEMP}/actual.txt")" = "$(jq -er .version package.json)"
 
-      - name: Archive dist
-        run: tar -cf dist.tar -C dist .
+      - name: Rename asset
+        env:
+          TARGET: ${{ matrix.target }}
+        run: mv dist/agent-statusline "agent-statusline-${TARGET}"
 
       - uses: actions/upload-artifact@v7.0.2
         with:
-          path: dist.tar
+          path: agent-statusline-${{ matrix.target }}
           archive: false
 
-  smoke:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: darwin-arm64
-            runner: macos-15
-          - target: darwin-x64
-            runner: macos-15-intel
-          - target: linux-arm64
-            runner: ubuntu-24.04-arm
-          - target: windows-x64
-            runner: windows-latest
-            ext: .exe
-          - target: windows-arm64
-            runner: windows-11-arm
-            ext: .exe
-    runs-on: ${{ matrix.runner }}
-    permissions:
-      contents: read
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/download-artifact@v8.0.2
-        with:
-          name: dist.tar
-
-      - name: Extract dist
-        run: |
-          mkdir dist
-          tar -xf dist.tar -C dist
-
-      - name: Check --version
-        env:
-          BIN: ./dist/agent-statusline-${{ matrix.target }}${{ matrix.ext }}
-          EXPECTED: ${{ needs.build.outputs.version }}
-        run: |
-          actual="$("${BIN}" --version | tr -d '\r')"
-          test "${actual}" = "${EXPECTED}"
-
-      - name: Run claude with fixture
-        env:
-          BIN: ./dist/agent-statusline-${{ matrix.target }}${{ matrix.ext }}
-        run: |
-          if [ "${RUNNER_OS}" = "Windows" ]; then
-            project_dir="$(cygpath -m "$PWD")"
-          else
-            project_dir="$PWD"
-          fi
-          sed "s|{{PROJECT_DIR}}|${project_dir}|g" fixtures/claude/basic.json > "${RUNNER_TEMP}/basic.json"
-          COLUMNS=100 "${BIN}" claude < "${RUNNER_TEMP}/basic.json" > "${RUNNER_TEMP}/stdout.txt" 2> "${RUNNER_TEMP}/stderr.txt"
-          cat "${RUNNER_TEMP}/stdout.txt"
-          grep -q Sonnet "${RUNNER_TEMP}/stdout.txt"
-          test ! -s "${RUNNER_TEMP}/stderr.txt"
-
   upload:
-    needs: [build, smoke]
+    needs: build
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
     permissions:
@@ -129,16 +112,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8.0.2
         with:
-          name: dist.tar
+          name: agent-statusline-linux-x64
 
-      - name: Extract dist
-        run: |
-          mkdir dist
-          tar -xf dist.tar -C dist
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: agent-statusline-linux-arm64
 
       - name: Upload release assets
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          gh release upload "${TAG}" dist/agent-statusline-* --clobber --repo ${{ github.repository }}
+          gh release upload "${TAG}" agent-statusline-linux-x64 agent-statusline-linux-arm64 --clobber --repo ${{ github.repository }}

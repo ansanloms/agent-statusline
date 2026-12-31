@@ -5,27 +5,20 @@
 ## インストール
 
 [Releases](https://github.com/ansanloms/agent-statusline/releases) から、自分の
-OS / arch に合う asset をダウンロードします。
+arch に合う asset をダウンロードします。asset は Linux (x64 / arm64) 向けに配布
+しています。
 
-| OS      | arch  | asset                                |
-| ------- | ----- | ------------------------------------ |
-| macOS   | x64   | `agent-statusline-darwin-x64`        |
-| macOS   | arm64 | `agent-statusline-darwin-arm64`      |
-| Linux   | x64   | `agent-statusline-linux-x64`         |
-| Linux   | arm64 | `agent-statusline-linux-arm64`       |
-| Windows | x64   | `agent-statusline-windows-x64.exe`   |
-| Windows | arm64 | `agent-statusline-windows-arm64.exe` |
+| OS    | arch  | asset                          |
+| ----- | ----- | ------------------------------ |
+| Linux | x64   | `agent-statusline-linux-x64`   |
+| Linux | arm64 | `agent-statusline-linux-arm64` |
 
-ダウンロードしたファイルを `agent-statusline`（Windows は
-`agent-statusline.exe`）という名前で PATH 上に置きます。macOS / Linux では実行
-権限も付けます。
+ダウンロードしたファイルを `agent-statusline` という名前で PATH 上に置き、実行
+権限を付けます。
 
 ```sh
 chmod +x agent-statusline
 ```
-
-macOS でブラウザからダウンロードした場合は quarantine 属性が付くため、
-`xattr -d com.apple.quarantine agent-statusline` で外します。
 
 asset は単体の実行ファイルで、依存は同梱済みです。runtime
 のインストールは不要です。
@@ -76,7 +69,6 @@ bun lint --max-warnings 0      # lint
 bun fmt --check                # フォーマットチェック
 bun check                      # 型チェック
 bun run build                  # ホスト向けの単体実行ファイルを dist/agent-statusline へ出力
-bun run build:release          # 6 target 分を dist/agent-statusline-<os>-<arch> へ出力
 bun run preview                # 全 fixture を一括描画して見た目を確認する
 ```
 
@@ -118,12 +110,12 @@ bun test --update-snapshots lib/snapshot.test.ts
 `package.json` の `version` を上げて main へマージしておきます。GitHub 上で release
 を手動作成してください（タグ `<version>` を main の HEAD で新規作成
 します）。release の published をトリガに GitHub Actions がテスト・ビルドを
-実行し、ビルドした 6 ファイル（`dist/agent-statusline-<os>-<arch>`、Windows は
-`.exe` 付き）をその release に添付します。タグと
+実行し、ビルドした 2 ファイル（`agent-statusline-linux-x64` と
+`agent-statusline-linux-arm64`）をその release に添付します。タグと
 `package.json` の `version` が一致しない場合は workflow が失敗し、asset は
-添付されません。smoke test は darwin-x64 / darwin-arm64 / linux-arm64 /
-windows-x64 / windows-arm64 の 5 target をネイティブ runner で実行し、
-linux-x64 は build job で出力と version を確認します。asset は
+添付されません。linux-x64 と linux-arm64 はそれぞれのネイティブ runner で
+ビルドし、smoke test で `claude` の全 fixture と `codex` サブコマンドの出力を
+`bun run statusline.ts` の出力と比較して、version を確認します。asset は
 これらがすべて通った後に添付されます。`workflow_dispatch` で手動実行すると、
 release を作らずに build と smoke test だけを試せます。workflow はタグの
 コミット時点のファイルで実行されるため、失敗した場合は release とタグを削除し、

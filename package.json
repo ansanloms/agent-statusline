@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "bun test --parallel --coverage",
-    "build": "bun run scripts/build-release.ts host",
-    "build:release": "bun run scripts/build-release.ts",
+    "build": "bun compile --trim --no-compile-autoload-bunfig --no-compile-autoload-dotenv --outfile dist/agent-statusline statusline.ts",
     "preview": "bun run scripts/preview.ts"
   },
   "dependencies": {
