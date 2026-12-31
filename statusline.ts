@@ -2,6 +2,7 @@
 
 import { cli, define } from "@gunshi/gunshi";
 import { runClaude } from "./lib/claude.ts";
+import { fetchClaudeUsage } from "./lib/claude-usage.ts";
 import { runCodex } from "./lib/codex.ts";
 import pkg from "./package.json" with { type: "json" };
 
@@ -13,11 +14,24 @@ const claudeCommand = define({
   },
 });
 
+const claudeUsageCommand = define({
+  name: "claude-usage",
+  description: "Fetch Claude usage limits into the cache",
+  run: async () => {
+    try {
+      await fetchClaudeUsage();
+    } catch (error) {
+      console.error(error);
+      process.exit(1);
+    }
+  },
+});
+
 const rootCommand = define({
   name: "agent-statusline",
   description: "Status line renderer for Claude Code and Codex CLI",
   run: () => {
-    console.error("Usage: agent-statusline <claude|codex>");
+    console.error("Usage: agent-statusline <claude|claude-usage|codex>");
     process.exit(1);
   },
 });
@@ -33,6 +47,7 @@ await cli(process.argv.slice(2), rootCommand, {
   renderHeader: null,
   subCommands: {
     claude: claudeCommand,
+    "claude-usage": claudeUsageCommand,
     codex: define({
       name: "codex",
       description: "Serve the Codex CLI status line over stdio MCP",
